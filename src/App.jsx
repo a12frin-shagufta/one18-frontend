@@ -51,6 +51,10 @@ function App() {
      stored reference to it, and clear a fulfillment choice that points there. */
   const CLOSED_BRANCH_IDS = ["696b2592f5f3ced6b3de4974"]; // 826 Tampines St 81
 
+  /* Keep in step with getTileDates() in FulfillmentModal and
+     ORDER_LEAD_TIME_DAYS in the backend's .env. */
+  const LEAD_TIME_DAYS = 3;
+
   useEffect(() => {
     const savedBranch = localStorage.getItem("selectedBranch");
 
@@ -68,6 +72,27 @@ function App() {
         // Forces the customer to pick again rather than silently
         // collecting from a shop that isn't open.
         localStorage.removeItem("fulfillmentData");
+      }
+
+      /* A chosen date goes stale just by time passing. fulfillmentData has no
+         expiry, so a customer who picked the earliest slot days ago, left the
+         tab open and came back to pay was sending a date that had since become
+         today — which is how order #0257 was placed for same-day delivery.
+         Drop it so they are asked to pick again. The server enforces the same
+         rule; this only saves them filling in the whole checkout form first. */
+      const chosen = fulfillment?.deliveryDate || fulfillment?.pickupDate;
+      if (chosen) {
+        const earliest = new Date();
+        earliest.setDate(earliest.getDate() + LEAD_TIME_DAYS);
+        earliest.setHours(0, 0, 0, 0);
+
+        // chosen is "YYYY-MM-DD"; parse as local midnight, not UTC
+        const [y, m, d] = chosen.split("-").map(Number);
+        const chosenDate = new Date(y, (m || 1) - 1, d || 1);
+
+        if (chosenDate < earliest) {
+          localStorage.removeItem("fulfillmentData");
+        }
       }
     } catch {
       localStorage.removeItem("fulfillmentData");
