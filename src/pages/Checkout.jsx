@@ -24,7 +24,7 @@ const Checkout = () => {
 // console.log("ALL localStorage keys:", Object.keys(localStorage));
 
   const navigate = useNavigate();
-  const { orders, clearCart } = useCart();
+    const { orders, setOrders, clearCart } = useCart();
   const clickLock = useRef(false);
 
  
@@ -312,6 +312,16 @@ cakeMessageFee:
           return;
         }
 
+             /* Empty the cart before leaving for Stripe. A PayNow customer pays in
+           their banking app and often never returns to this tab, so clearing
+           on /payment-success never runs for them — order #0333 still showed a
+           full cart the next day. pendingCart is restored if they come back
+           via cancel_url instead. */
+        try {
+          localStorage.setItem("pendingCart", JSON.stringify(orders));
+        } catch {}
+        clearCart();
+
         localStorage.removeItem("promoFreeItem");
         window.location.assign(res.data.url);
       }
@@ -329,7 +339,16 @@ cakeMessageFee:
       navigate("/menu");
     }
   };
-
+  useEffect(() => {
+    // Came back from Stripe without paying — put their cart back.
+    if (!new URLSearchParams(location.search).get("cancelled")) return;
+    try {
+      const pending = JSON.parse(localStorage.getItem("pendingCart") || "{}");
+      if (Object.keys(pending).length) setOrders(pending);
+    } catch {}
+    localStorage.removeItem("pendingCart");
+  }, [location.search, setOrders]);
+  
   useEffect(() => {
     const { postalCode, ...safeCustomer } = customer;
     localStorage.setItem("checkoutCustomer", JSON.stringify(safeCustomer));

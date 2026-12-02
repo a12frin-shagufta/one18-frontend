@@ -18,10 +18,10 @@ useEffect(() => {
   localStorage.setItem("cart", JSON.stringify(orders));
   localStorage.setItem("guestCart_v2", JSON.stringify(orders)); // keep both synced
 }, [orders]);
-
   const clearCart = () => {
     setOrders({});
     localStorage.removeItem("cart");
+    localStorage.removeItem("guestCart_v2");
   };
   const totalItems = useMemo(() => {
     return Object.values(orders).reduce(
