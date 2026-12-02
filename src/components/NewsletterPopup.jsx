@@ -8,12 +8,16 @@ export default function NewsletterPopup() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // ✅ show after delay — only once
+  // ✅ show after delay — only once, and never over checkout
   useEffect(() => {
     const seen = localStorage.getItem("newsletter_popup_seen");
     if (seen) return;
 
-    const t = setTimeout(() => setShow(true), 1000); // 18 sec
+    // A popup over a card form loses sales we paid for.
+    const path = window.location.pathname;
+    if (/^\/(checkout|payment-success|confirmation)/.test(path)) return;
+
+    const t = setTimeout(() => setShow(true), 25000);
     return () => clearTimeout(t);
   }, []);
 
