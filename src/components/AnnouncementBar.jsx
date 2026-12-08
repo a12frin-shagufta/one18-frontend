@@ -11,7 +11,7 @@ import { useState } from "react";
    routes/deliveryRoutes.js. If that changes, change this text too or the
    site will promise something it doesn't do.
    ========================================================================== */
-const MESSAGE = "Free Islandwide Delivery For Orders $80 and Above";
+const MESSAGE = "Free Islandwide Delivery For Orders $90 and Above";
 
 const AnnouncementBar = () => {
   const [dismissed, setDismissed] = useState(false);
