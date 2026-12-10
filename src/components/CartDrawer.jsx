@@ -197,7 +197,7 @@ const subtotal = useMemo(
      DELIVERY_RULES in the backend's routes/deliveryRoutes.js. */
   const deliveryFee = useMemo(() => {
     if (fulfillment?.type !== "delivery") return 0;
-    return subtotal >= 80 ? 0 : 8.99;
+    return subtotal >= 90 ? 0 : 8.99;
   }, [fulfillment?.type, subtotal]);
 
   const total = subtotal + deliveryFee;

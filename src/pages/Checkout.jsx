@@ -166,8 +166,7 @@ const subtotal = useMemo(() => {
    calculates the same way and charges its own figure, so these must agree.
    Thresholds mirror DELIVERY_RULES in the backend's routes/deliveryRoutes.js. */
 const deliveryFee =
-  fulfillment?.type === "delivery" ? (subtotal >= 80 ? 0 : 8.99) : 0;
-
+  fulfillment?.type === "delivery" ? (subtotal >= 90 ? 0 : 8.99) : 0;
 
   const totalAmount = subtotal + deliveryFee;
 
