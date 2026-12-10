@@ -18,6 +18,8 @@ import { useBundleCheck } from "../utils/useBundleCheck";
 import { trackInitiateCheckout } from "../utils/metaPixel";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+const FREE_DELIVERY_FROM = 90;
+const STANDARD_DELIVERY_FEE = 8.99;
 
 // ─── inline FreeItemPicker ───────────────────────────────────────────────────
 const FreeItemPicker = ({ promoItems, selectedFreeItem, onSelect }) => (
@@ -191,13 +193,13 @@ const subtotal = useMemo(
 );
   /* The fee in fulfillmentData was quoted when the customer entered their
      postcode. If the cart changed since, that figure is stale — a $45 cart
-     quoted $8.99 kept paying $8.99 even after growing past the $80 free
+     quoted $8.99 kept paying $8.99 even after growing past the $90 free
      threshold. Recompute from the CURRENT subtotal so the cart shows what the
      server will actually charge. Keep these numbers in step with
      DELIVERY_RULES in the backend's routes/deliveryRoutes.js. */
   const deliveryFee = useMemo(() => {
     if (fulfillment?.type !== "delivery") return 0;
-    return subtotal >= 90 ? 0 : 8.99;
+       return subtotal >= FREE_DELIVERY_FROM ? 0 : STANDARD_DELIVERY_FEE;
   }, [fulfillment?.type, subtotal]);
 
   const total = subtotal + deliveryFee;
@@ -596,11 +598,11 @@ const removeItem = (item) => {
                   </div>
                 )}
 
-                {fulfillment?.type === "delivery" &&
+                                              {fulfillment?.type === "delivery" &&
                   subtotal >= 30 &&
-                  subtotal < 80 && (
+                  subtotal < FREE_DELIVERY_FROM && (
                     <p className="text-xs text-green-700 bg-green-50 border border-green-100 rounded-lg px-3 py-2">
-                      Add {formatPrice(80 - subtotal)} more for free delivery
+                      Add {formatPrice(FREE_DELIVERY_FROM - subtotal)} more for free delivery
                     </p>
                   )}
                 <div className="border-t pt-2">
