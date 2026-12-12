@@ -15,6 +15,7 @@ import { useLocation } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { DEFAULT_BRANCH } from "../config/defaultBranch";
+import { FREE_DELIVERY_FROM, STANDARD_DELIVERY_FEE } from "../utils/delivery";
 
 import axios from "axios";
 
@@ -166,7 +167,9 @@ const subtotal = useMemo(() => {
    calculates the same way and charges its own figure, so these must agree.
    Thresholds mirror DELIVERY_RULES in the backend's routes/deliveryRoutes.js. */
 const deliveryFee =
-  fulfillment?.type === "delivery" ? (subtotal >= 90 ? 0 : 8.99) : 0;
+  fulfillment?.type === "delivery"
+    ? (subtotal >= FREE_DELIVERY_FROM ? 0 : STANDARD_DELIVERY_FEE)
+    : 0;
 
   const totalAmount = subtotal + deliveryFee;
 

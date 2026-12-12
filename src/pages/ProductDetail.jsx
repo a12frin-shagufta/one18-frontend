@@ -9,6 +9,7 @@ import { trackViewContent, trackAddToCart } from "../utils/metaPixel";
 import QuantityAddOnGroup from "../components/QuantityAddOnGroup";
 import { validateSelection } from "../utils/addonRules";
 import FulfillmentModal from "../components/FulfillmentModal";
+import { FREE_DELIVERY_FROM } from "../utils/delivery";
 
 
 import {
@@ -260,6 +261,7 @@ const addToCart = () => {
     image: product.images?.[0],
     category: product.category,
     festival: product.festival ?? null,
+     preorder: product.preorder ?? null,
     addOns: chosenAddOns,
     cakeMessage: cakeMessage.trim(),
   };
@@ -353,10 +355,35 @@ if (!fulfillment) {
         {/* ================= RIGHT DETAILS ================= */}
         <div>
           <h1 className="text-3xl font-bold mb-3">{product.name}</h1>
-
           <p className="text-lg text-[#1E3A8A] font-semibold mb-4">
             From {formatPrice(basePrice)}
           </p>
+
+          {/* Trust badges. These sit at the moment of decision — right under the
+              price — and answer the quiet questions a customer has before they
+              commit: is it fresh, does it look good as a gift, what does delivery
+              cost, and can I choose when it arrives. */}
+          <div className="space-y-2 mb-6">
+            <div className="flex items-center gap-2 text-sm text-gray-700">
+              <span>🎁</span>
+              <span>Handcrafted fresh for your celebrations</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm text-gray-700">
+              <span>📦</span>
+              <span>Beautifully packed for gifting</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm text-gray-700">
+              <span>🚚</span>
+              <span>Free islandwide delivery above ${FREE_DELIVERY_FROM}</span>
+            </div>
+            {product.preorder?.enabled && (
+              <div className="flex items-center gap-2 text-sm text-gray-700">
+                <span>📅</span>
+                <span>Pre-order your preferred delivery date</span>
+              </div>
+            )}
+          </div>
+
           {product.isPromoEligible && (
             <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-4">
               <span className="text-2xl">🎁</span>

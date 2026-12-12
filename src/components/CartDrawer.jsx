@@ -16,10 +16,10 @@ import axios from "axios";
 import FulfillmentModal from "./FulfillmentModal";
 import { useBundleCheck } from "../utils/useBundleCheck";
 import { trackInitiateCheckout } from "../utils/metaPixel";
+import { FREE_DELIVERY_FROM, STANDARD_DELIVERY_FEE } from "../utils/delivery";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
-const FREE_DELIVERY_FROM = 90;
-const STANDARD_DELIVERY_FEE = 8.99;
+
 
 // ─── inline FreeItemPicker ───────────────────────────────────────────────────
 const FreeItemPicker = ({ promoItems, selectedFreeItem, onSelect }) => (
