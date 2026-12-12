@@ -11,7 +11,6 @@ import { validateSelection } from "../utils/addonRules";
 import FulfillmentModal from "../components/FulfillmentModal";
 import { FREE_DELIVERY_FROM } from "../utils/delivery";
 
-
 import {
   getBestOfferForItem,
   calculateDiscountedPrice,
@@ -118,7 +117,9 @@ const ProductDetail = () => {
       if (checked) {
         const currentCount = Object.keys(existing).length;
         if (group.maxSelect && currentCount >= Number(group.maxSelect)) {
-          alert(`You can only select up to ${group.maxSelect} options for "${group.groupName}"`);
+          alert(
+            `You can only select up to ${group.maxSelect} options for "${group.groupName}"`,
+          );
           return prev;
         }
         return {
@@ -132,7 +133,6 @@ const ProductDetail = () => {
       }
     });
   };
-
 
   const addOnsTotal = useMemo(() => {
     let total = 0;
@@ -167,143 +167,142 @@ const ProductDetail = () => {
     if (product?._id) trackViewContent(product, selectedVariant);
   }, [product?._id]);
 
-const addToCart = () => {
-  console.log("🟢 ADD TO CART CLICKED");
+  const addToCart = () => {
+    console.log("🟢 ADD TO CART CLICKED");
 
-  if (!selectedVariant) {
-    console.log("❌ No variant selected");
-    return;
-  }
+    if (!selectedVariant) {
+      console.log("❌ No variant selected");
+      return;
+    }
 
-  console.log("✅ Variant:", selectedVariant);
+    console.log("✅ Variant:", selectedVariant);
 
-  // Validate required add-ons
-  // ✅ Quantity groups: step / min per option / max types / exact total
-  for (const group of (product.addOns || []).filter(
-    (g) => g.mode === "quantity",
-  )) {
-    const { valid, errors } = validateSelection(
-      group,
-      selectedAddOns[group.groupName] || {},
+    // Validate required add-ons
+    // ✅ Quantity groups: step / min per option / max types / exact total
+    for (const group of (product.addOns || []).filter(
+      (g) => g.mode === "quantity",
+    )) {
+      const { valid, errors } = validateSelection(
+        group,
+        selectedAddOns[group.groupName] || {},
+      );
+      if (!valid) {
+        alert(`${group.groupName}: ${errors[0]}`);
+        return;
+      }
+    }
+
+    const requiredGroups = (product.addOns || []).filter(
+      (g) => g.required && g.mode !== "quantity",
     );
-    if (!valid) {
-      alert(`${group.groupName}: ${errors[0]}`);
-      return;
+    for (const group of requiredGroups) {
+      const picked = selectedAddOns[group.groupName];
+      const hasPick =
+        picked &&
+        (typeof picked.label === "string" || Object.keys(picked).length > 0);
+
+      if (!hasPick) {
+        console.log("❌ Missing required add-on:", group.groupName);
+        alert(`Please select an option for "${group.groupName}"`);
+        return;
+      }
     }
-  }
 
-  const requiredGroups = (product.addOns || []).filter(
-    (g) => g.required && g.mode !== "quantity",
-  );
-  for (const group of requiredGroups) {
+    // key is built AFTER newItem exists (it depends on add-ons + wording)
 
-    const picked = selectedAddOns[group.groupName];
-    const hasPick =
-      picked &&
-      (typeof picked.label === "string" || Object.keys(picked).length > 0);
+    const itemBasePrice =
+      selectedVariant.discountedPrice ?? selectedVariant.price;
 
-    if (!hasPick) {
-      console.log("❌ Missing required add-on:", group.groupName);
-      alert(`Please select an option for "${group.groupName}"`);
-      return;
-    }
-  }
+    // Build add-ons
+    const chosenAddOns = [];
+    (product.addOns || []).forEach((group) => {
+      const val = selectedAddOns[group.groupName];
+      if (!val) return;
 
-  // key is built AFTER newItem exists (it depends on add-ons + wording)
-
-  const itemBasePrice =
-    selectedVariant.discountedPrice ?? selectedVariant.price;
-
-  // Build add-ons
-  const chosenAddOns = [];
-  (product.addOns || []).forEach((group) => {
-    const val = selectedAddOns[group.groupName];
-    if (!val) return;
-
-    if (group.mode === "quantity") {
-      Object.entries(val).forEach(([label, qtyVal]) => {
-        if (Number(qtyVal) > 0) {
-          const opt = group.options.find((o) => o.label === label);
-          chosenAddOns.push({
-            groupName: group.groupName,
-            label,
-            price: Number(opt?.price) || 0,
-            quantity: Number(qtyVal),
-            mode: "quantity",
-          });
-        }
-      });
-    } else if (typeof val === "object" && "label" in val) {
-      chosenAddOns.push({
-        groupName: group.groupName,
-        label: val.label,
-        price: Number(val.price) || 0,
-      });
-    } else if (typeof val === "object") {
-      Object.values(val).forEach((opt) => {
+      if (group.mode === "quantity") {
+        Object.entries(val).forEach(([label, qtyVal]) => {
+          if (Number(qtyVal) > 0) {
+            const opt = group.options.find((o) => o.label === label);
+            chosenAddOns.push({
+              groupName: group.groupName,
+              label,
+              price: Number(opt?.price) || 0,
+              quantity: Number(qtyVal),
+              mode: "quantity",
+            });
+          }
+        });
+      } else if (typeof val === "object" && "label" in val) {
         chosenAddOns.push({
           groupName: group.groupName,
-          label: opt.label,
-          price: Number(opt.price) || 0,
+          label: val.label,
+          price: Number(val.price) || 0,
         });
-      });
+      } else if (typeof val === "object") {
+        Object.values(val).forEach((opt) => {
+          chosenAddOns.push({
+            groupName: group.groupName,
+            label: opt.label,
+            price: Number(opt.price) || 0,
+          });
+        });
+      }
+    });
+
+    console.log("🧩 AddOns:", chosenAddOns);
+
+    const newItem = {
+      itemId: product._id,
+      name: product.name,
+      variant: selectedVariant.label,
+      price: itemBasePrice + addOnsTotal,
+      qty,
+      image: product.images?.[0],
+      category: product.category,
+      festival: product.festival ?? null,
+      preorder: product.preorder ?? null,
+      addOns: chosenAddOns,
+      cakeMessage: cakeMessage.trim(),
+    };
+
+    console.log("📦 NEW ITEM:", newItem);
+
+    // BEFORE SAVE
+    console.log("📂 BEFORE:", localStorage.getItem("cart"));
+
+    // ✅ include add-ons + wording, so two different bundles of the same product
+    // are separate lines instead of silently overwriting each other
+    const key = getCartKey(newItem);
+
+    trackAddToCart({
+      product,
+      variant: selectedVariant,
+      qty: newItem.qty,
+      unitPrice: newItem.price,
+    });
+
+    const current = JSON.parse(localStorage.getItem("cart") || "{}");
+    current[key] = newItem;
+
+    localStorage.setItem("cart", JSON.stringify(current));
+
+    // AFTER SAVE
+    console.log("📂 AFTER:", localStorage.getItem("cart"));
+
+    // React state
+    setOrders((prev) => {
+      const updated = { ...prev, [key]: newItem };
+      console.log("⚡ STATE UPDATED:", updated);
+      return updated;
+    });
+
+    const fulfillment = localStorage.getItem("fulfillmentData");
+    if (!fulfillment) {
+      setShowFulfillment(true);
+    } else {
+      window.dispatchEvent(new Event("open-cart")); // ← opens CartDrawer
     }
-  });
-
-  console.log("🧩 AddOns:", chosenAddOns);
-
-  const newItem = {
-    itemId: product._id,
-    name: product.name,
-    variant: selectedVariant.label,
-    price: itemBasePrice + addOnsTotal,
-    qty,
-    image: product.images?.[0],
-    category: product.category,
-    festival: product.festival ?? null,
-     preorder: product.preorder ?? null,
-    addOns: chosenAddOns,
-    cakeMessage: cakeMessage.trim(),
   };
-
-  console.log("📦 NEW ITEM:", newItem);
-
-  // BEFORE SAVE
-  console.log("📂 BEFORE:", localStorage.getItem("cart"));
-
-  // ✅ include add-ons + wording, so two different bundles of the same product
-  // are separate lines instead of silently overwriting each other
-  const key = getCartKey(newItem);
-
-  trackAddToCart({
-    product,
-    variant: selectedVariant,
-    qty: newItem.qty,
-    unitPrice: newItem.price,
-  });
-
-  const current = JSON.parse(localStorage.getItem("cart") || "{}");
-  current[key] = newItem;
-
-  localStorage.setItem("cart", JSON.stringify(current));
-
-  // AFTER SAVE
-  console.log("📂 AFTER:", localStorage.getItem("cart"));
-
-  // React state
-  setOrders((prev) => {
-    const updated = { ...prev, [key]: newItem };
-    console.log("⚡ STATE UPDATED:", updated);
-    return updated;
-  });
-
-  const fulfillment = localStorage.getItem("fulfillmentData");
-if (!fulfillment) {
-  setShowFulfillment(true);
-} else {
-  window.dispatchEvent(new Event("open-cart")); // ← opens CartDrawer
-}
-};
   /* ======================
      LOADING STATE
   ====================== */
@@ -363,26 +362,7 @@ if (!fulfillment) {
               price — and answer the quiet questions a customer has before they
               commit: is it fresh, does it look good as a gift, what does delivery
               cost, and can I choose when it arrives. */}
-          <div className="space-y-2 mb-6">
-            <div className="flex items-center gap-2 text-sm text-gray-700">
-              <span>🎁</span>
-              <span>Handcrafted fresh for your celebrations</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-700">
-              <span>📦</span>
-              <span>Beautifully packed for gifting</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-700">
-              <span>🚚</span>
-              <span>Free islandwide delivery above ${FREE_DELIVERY_FROM}</span>
-            </div>
-            {product.preorder?.enabled && (
-              <div className="flex items-center gap-2 text-sm text-gray-700">
-                <span>📅</span>
-                <span>Pre-order your preferred delivery date</span>
-              </div>
-            )}
-          </div>
+          
 
           {product.isPromoEligible && (
             <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-4">
@@ -401,6 +381,31 @@ if (!fulfillment) {
           <p className="text-gray-600 mb-6 whitespace-pre-line">
             {product.description}
           </p>
+
+          <div className="space-y-2 mb-6">
+            {product.festival && (
+              <>
+                <div className="flex items-center gap-2 text-sm text-gray-700">
+                  <span>🎁</span>
+                  <span>Handcrafted fresh for your celebrations</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-gray-700">
+                  <span>📦</span>
+                  <span>Beautifully packed for gifting</span>
+                </div>
+              </>
+            )}
+            <div className="flex items-center gap-2 text-sm text-gray-700">
+              <span>🚚</span>
+              <span>Free islandwide delivery above ${FREE_DELIVERY_FROM}</span>
+            </div>
+            {product.preorder?.enabled && (
+              <div className="flex items-center gap-2 text-sm text-gray-700">
+                <span>📅</span>
+                <span>Pre-order your preferred delivery date</span>
+              </div>
+            )}
+          </div>
 
           {/* ================= VARIANT ACCORDION ================= */}
           <div className="border rounded-xl overflow-hidden mb-6">
@@ -512,7 +517,8 @@ if (!fulfillment) {
                       {group.options.map((opt) => {
                         const isSelected = group.multiSelect
                           ? !!selectedAddOns[group.groupName]?.[opt.label]
-                          : selectedAddOns[group.groupName]?.label === opt.label;
+                          : selectedAddOns[group.groupName]?.label ===
+                            opt.label;
 
                         return (
                           <label
@@ -563,48 +569,45 @@ if (!fulfillment) {
           )}
 
           {/* ================= CAKE MESSAGE ================= */}
-      {/* ================= CAKE MESSAGE ================= */}
-{product.category?.name?.toLowerCase().includes("cake") && (
-  <div className="mb-6 border rounded-2xl p-4 bg-white">
-    
-    <div className="flex items-center justify-between mb-2">
-      <label className="text-sm font-semibold text-gray-800">
-        🎂 Message on Cake
-      </label>
+          {/* ================= CAKE MESSAGE ================= */}
+          {product.category?.name?.toLowerCase().includes("cake") && (
+            <div className="mb-6 border rounded-2xl p-4 bg-white">
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-sm font-semibold text-gray-800">
+                  🎂 Message on Cake
+                </label>
 
-      <span className="text-xs font-semibold text-orange-600 bg-orange-50 border border-orange-200 px-2 py-1 rounded-full">
-        +$5 extra
-      </span>
-    </div>
+                <span className="text-xs font-semibold text-orange-600 bg-orange-50 border border-orange-200 px-2 py-1 rounded-full">
+                  +$5 extra
+                </span>
+              </div>
 
-    <input
-      type="text"
-      value={cakeMessage}
-      onChange={(e) => setCakeMessage(e.target.value)}
-      maxLength={40}
-      placeholder="e.g. Happy Birthday Sara ❤️"
-      className="w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
-    />
+              <input
+                type="text"
+                value={cakeMessage}
+                onChange={(e) => setCakeMessage(e.target.value)}
+                maxLength={40}
+                placeholder="e.g. Happy Birthday Sara ❤️"
+                className="w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
+              />
 
-    <div className="flex items-center justify-between mt-2">
-      <p className="text-xs text-gray-500">
-        Custom cake wording will incur an additional charge.
-      </p>
+              <div className="flex items-center justify-between mt-2">
+                <p className="text-xs text-gray-500">
+                  Custom cake wording will incur an additional charge.
+                </p>
 
-      <p className="text-xs text-gray-400">
-        {cakeMessage.length}/40
-      </p>
-    </div>
+                <p className="text-xs text-gray-400">{cakeMessage.length}/40</p>
+              </div>
 
-    {cakeMessage.trim() !== "" && (
-      <div className="mt-3 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2">
-        <p className="text-sm font-medium text-orange-700">
-          🎂 Cake wording added • +{formatPrice(5)}
-        </p>
-      </div>
-    )}
-  </div>
-)}
+              {cakeMessage.trim() !== "" && (
+                <div className="mt-3 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2">
+                  <p className="text-sm font-medium text-orange-700">
+                    🎂 Cake wording added • +{formatPrice(5)}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* ================= ADD TO CART ================= */}
           <button
@@ -613,13 +616,13 @@ if (!fulfillment) {
           >
             ADD TO CART —{" "}
             {formatPrice(
-  (
-    (selectedVariant?.discountedPrice ?? selectedVariant?.price) +
-    addOnsTotal +
-    (cakeMessage.trim() !== "" ? 5 : 0)
-  ) * qty,
-)}
+              ((selectedVariant?.discountedPrice ?? selectedVariant?.price) +
+                addOnsTotal +
+                (cakeMessage.trim() !== "" ? 5 : 0)) *
+                qty,
+            )}
           </button>
+          
         </div>
       </div>
 
@@ -628,13 +631,13 @@ if (!fulfillment) {
         onClose={() => setIsCartOpen(false)}
       /> */}
       <FulfillmentModal
-  open={showFulfillment}
-  onClose={() => {
-    setShowFulfillment(false);
-    window.dispatchEvent(new Event("open-cart")); // ← open cart after fulfillment
-  }}
-  redirectToCheckout={true}
-/>
+        open={showFulfillment}
+        onClose={() => {
+          setShowFulfillment(false);
+          window.dispatchEvent(new Event("open-cart")); // ← open cart after fulfillment
+        }}
+        redirectToCheckout={true}
+      />
     </div>
   );
 };
