@@ -2,26 +2,28 @@ import React, { useState } from "react";
 
 const locations = [
   {
-    id: 1,
-    title: "Tampines St 81",
-    tag: "THE ORIGINAL",
-    address: [
-      "Blk 826 Tampines Street 81", //. i just want to attend a few thing 
-      "#01-118",
-      "Singapore 520826",
-    ],
-    phone: "+65 9111 1712",
-    image: "/images/tampines.png",
-    map: "https://www.google.com/maps?q=Blk+826+Tampines+Street+81+Singapore&output=embed",
-  },
-  {
     id: 2,
     title: "North Bridge Rd",
     tag: "BUFFET & CAFE",
     address: ["757 North Bridge Rd", "Singapore 198725"],
+    hours: "Open daily 9:00 AM – 8:00 PM",
     phone: "+65 9111 1712",
     image: "/images/north.png",
     map: "https://www.google.com/maps?q=757+North+Bridge+Rd+Singapore&output=embed",
+  },
+  {
+    id: 1,
+    title: "Tampines St 23",
+    tag: "BAKERY",
+    address: [
+      "Blk 201E Tampines Street 23",
+      "#01-64",
+      "Singapore 527201",
+    ],
+    hours: "HOURS_HERE",
+    phone: "+65 9111 1712",
+    image: "/images/shop2.jpg",
+    map: "https://www.google.com/maps?q=Blk+201E+Tampines+Street+23+Singapore+527201&output=embed",
   },
 ];
 
@@ -101,6 +103,9 @@ const LocationPage = () => {
                   {loc.address.map((line, i) => (
                     <p key={i}>{line}</p>
                   ))}
+                                {loc.hours && (
+                    <p className="mt-2 text-gray-700">{loc.hours}</p>
+                  )}
                   <p className="mt-2 font-medium">{loc.phone}</p>
                 </div>
 
