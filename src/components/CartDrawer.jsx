@@ -242,12 +242,18 @@ const removeItem = (item) => {
         onClick={onClose}
       />
 
-      {/* DRAWER */}
-      <div
-        className={`fixed top-0 right-0 h-full w-full sm:max-w-md bg-white z-[10000] shadow-2xl transition-transform duration-300 ease-out ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
+          {/* DRAWER — wrapped in a viewport-sized clipper. The drawer parks
+          off-screen with translate-x-full when closed, and with nothing
+          clipping it the document becomes ~90px wider than a phone screen.
+          That pushed the product page's flavour picker off the right edge,
+          so the "+" buttons were unreachable and nobody could add to cart. */}
+      <div className="fixed inset-0 z-[10000] overflow-hidden pointer-events-none">
+        <div
+          className={`absolute top-0 right-0 h-full w-full sm:max-w-md bg-white shadow-2xl transition-transform duration-300 ease-out pointer-events-auto ${
+            isOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+               >
+       
         {/* HEADER */}
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-white sticky top-0 z-10">
           <div className="flex-1">
@@ -647,8 +653,11 @@ const removeItem = (item) => {
 </button>
             </div>
           )}
-        </div>
+             </div>
       </div>
+      </div>
+
+
 
       {/* ✅ Fulfillment modal now lives with the drawer, so "Proceed to
           Checkout" works on every page. On save it navigates to /checkout. */}

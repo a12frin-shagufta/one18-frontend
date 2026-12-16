@@ -333,12 +333,12 @@ const ProductDetail = () => {
           />
 
           {product.images?.length > 1 && (
-            <div className="flex gap-3 mt-4">
+            <div className="flex flex-wrap gap-3 mt-4">
               {product.images.map((img, i) => (
                 <button
                   key={i}
                   onClick={() => setActiveImage(i)}
-                  className={`w-20 h-20 rounded-lg overflow-hidden border ${
+                  className={`w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden border ${
                     activeImage === i
                       ? "border-[#1E3A8A] ring-2 ring-[#1E3A8A]"
                       : "border-gray-200"
