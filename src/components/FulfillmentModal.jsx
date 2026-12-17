@@ -168,8 +168,8 @@ const FulfillmentModal = ({ open, onClose, redirectToCheckout }) => {
         setDeliveryArea(res.data.area);
         setPostalMessage(
           res.data.deliveryFee === 0
-            ? `Delivering to ${res.data.area} • Free delivery 🎉`
-            : `Delivering to ${res.data.area} • Fee S$${Number(
+            ? `Free delivery 🎉`
+           : `Fee S$${Number(
                 res.data.deliveryFee,
               ).toFixed(2)}`,
         );
@@ -202,8 +202,8 @@ const FulfillmentModal = ({ open, onClose, redirectToCheckout }) => {
       setDeliveryArea(res.data.area);
       setPostalMessage(
         res.data.deliveryFee === 0
-          ? `Delivering to ${res.data.area} • Free delivery 🎉`
-          : `Delivering to ${res.data.area} • Fee S$${Number(
+      ? `Free delivery 🎉`
+     : `Fee S$${Number(
               res.data.deliveryFee,
             ).toFixed(2)}`,
       );
