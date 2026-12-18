@@ -111,6 +111,13 @@ function App() {
     location.pathname.startsWith(path)
   );
 
+  /* The floating WhatsApp button sat on top of the Pay Now button on phones
+     (client request, 18 Dec 2026). Keep it off the pages where people pay. */
+  const hideChatRoutes = ["/cart", "/checkout"];
+  const shouldHideChat = hideChatRoutes.some((path) =>
+    location.pathname.startsWith(path)
+  );
+
   return (
     <>
       <AnnouncementBar />
@@ -147,7 +154,7 @@ function App() {
       {!shouldHideFooter && <Footer />}
 
 
-<ChatWidget />
+{!shouldHideChat && <ChatWidget />}
 
     </>
 

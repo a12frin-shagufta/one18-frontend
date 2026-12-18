@@ -26,6 +26,11 @@ const branches = [
   },
 ];
 
+/* With only one open outlet there's nothing to choose, so the branch is
+   preselected and delivery skips the "Select Branch" step (client request,
+   18 Dec 2026). If a second outlet is added back above, the step returns. */
+const ONLY_BRANCH = branches.length === 1 ? branches[0] : null;
+
 // Pickup and delivery had a single shared list. They're separate now because
 // delivery no longer offers the 07:30 slot (client request, 19 Sep 2026) while
 // pickup still does.
@@ -130,7 +135,7 @@ const FulfillmentModal = ({ open, onClose, redirectToCheckout }) => {
 
   // ── State ──────────────────────────────────────────────────────────────────
   const [step, setStep] = useState("select");
-  const [branch, setBranch] = useState(null);
+  const [branch, setBranch] = useState(ONLY_BRANCH);
   const [pickupDate, setPickupDate] = useState("");
   const [pickupTime, setPickupTime] = useState("");
   const [postalCode, setPostalCode] = useState("");
@@ -213,6 +218,23 @@ const FulfillmentModal = ({ open, onClose, redirectToCheckout }) => {
     }
   };
 
+  const saveDelivery = (deliveryBranch) => {
+    localStorage.setItem(
+      "fulfillmentData",
+      JSON.stringify({
+        type: "delivery",
+        branch: deliveryBranch,
+        postalCode,
+        area: deliveryArea,
+        deliveryDate,
+        deliveryTime,
+        deliveryFee,
+      }),
+    );
+    onClose();
+    if (redirectToCheckout) navigate("/checkout");
+  };
+
   // ── Continue / save handler ────────────────────────────────────────────────
   const saveAndClose = () => {
     // ── Pickup validation ──
@@ -256,6 +278,10 @@ const FulfillmentModal = ({ open, onClose, redirectToCheckout }) => {
       if (!deliveryDate) { setDeliveryDateError("Please select a delivery date"); valid = false; }
       if (!deliveryTime) { setDeliveryTimeError("Please select a delivery time"); valid = false; }
       if (!valid) return;
+      if (ONLY_BRANCH) {
+        saveDelivery(ONLY_BRANCH);
+        return;
+      }
       setStep("delivery_branch");
       return;
     }
@@ -263,21 +289,7 @@ const FulfillmentModal = ({ open, onClose, redirectToCheckout }) => {
     // ── Delivery branch validation → save ──
     if (step === "delivery_branch") {
       if (!branch) { setBranchError("Please choose a branch"); return; }
-
-      localStorage.setItem(
-        "fulfillmentData",
-        JSON.stringify({
-          type: "delivery",
-          branch,
-          postalCode,
-          area: deliveryArea,
-          deliveryDate,
-          deliveryTime,
-          deliveryFee,
-        }),
-      );
-      onClose();
-      if (redirectToCheckout) navigate("/checkout");
+      saveDelivery(branch);
       return;
     }
   };
