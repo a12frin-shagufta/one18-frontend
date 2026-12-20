@@ -13,16 +13,31 @@ import { useState } from "react";
    ========================================================================== */
 const MESSAGE = "Free Islandwide Delivery For Orders $90 and Above";
 
+/* Christmas cut-off. Orders need 3 days' notice (LEAD_DAYS), so 21 Dec is the
+   last day to order for Christmas Eve (24 Dec) delivery or pickup. Shown up to
+   and including SEASONAL_UNTIL; after that the normal MESSAGE comes back by
+   itself, so nothing needs removing after Christmas. */
+const SEASONAL_UNTIL = "2026-12-21";
+const SEASONAL_MESSAGE =
+  "🎄 Order by Mon, 21 Dec for Christmas Eve delivery · Free delivery above $90";
+
+const todayLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 const AnnouncementBar = () => {
   const [dismissed, setDismissed] = useState(false);
 
-  if (!MESSAGE || dismissed) return null;
+  const text = todayLocal() <= SEASONAL_UNTIL ? SEASONAL_MESSAGE : MESSAGE;
+
+  if (!text || dismissed) return null;
 
   return (
     <div className="w-full bg-[#1E3A8A] text-white">
       <div className="relative max-w-7xl mx-auto px-8 py-2">
         <p className="text-center text-[11px] sm:text-xs font-medium tracking-wide">
-          {MESSAGE}
+          {text}
         </p>
 
         {/* Small target, low contrast — present but not competing with the

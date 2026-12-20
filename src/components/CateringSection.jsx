@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 const CateringSection = () => {
   const navigate = useNavigate();
 
-  const whatsappURL = `https://wa.me/91111712?text=${encodeURIComponent("Hi! I'd like to get a quote for catering 🎂")}`;
+  const whatsappURL = `https://wa.me/6591111712?text=${encodeURIComponent("Hi! I'd like to get a quote for catering 🎂")}`;
 
   return (
     <section className="bg-[#1E3A8A] py-8 md:py-12 lg:py-16 px-4 sm:px-6 lg:px-8">

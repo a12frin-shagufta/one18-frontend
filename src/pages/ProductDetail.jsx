@@ -9,7 +9,7 @@ import { trackViewContent, trackAddToCart } from "../utils/metaPixel";
 import QuantityAddOnGroup from "../components/QuantityAddOnGroup";
 import { validateSelection } from "../utils/addonRules";
 import FulfillmentModal from "../components/FulfillmentModal";
-import { FREE_DELIVERY_FROM } from "../utils/delivery";
+import { FREE_DELIVERY_FROM, STANDARD_DELIVERY_FEE, LEAD_DAYS, earliestOrderDate, formatShortDate } from "../utils/delivery";
 
 import {
   getBestOfferForItem,
@@ -397,7 +397,11 @@ const ProductDetail = () => {
             )}
             <div className="flex items-center gap-2 text-sm text-gray-700">
               <span>🚚</span>
-              <span>Free islandwide delivery above ${FREE_DELIVERY_FROM}</span>
+              <span>Delivery S${STANDARD_DELIVERY_FEE.toFixed(2)} · Free islandwide delivery above S${FREE_DELIVERY_FROM}</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm text-gray-700">
+              <span>📅</span>
+              <span>Earliest delivery or pickup: <span className="font-medium">{formatShortDate(earliestOrderDate())}</span> ({LEAD_DAYS} days' notice)</span>
             </div>
             {product.preorder?.enabled && (
               <div className="flex items-center gap-2 text-sm text-gray-700">
@@ -634,7 +638,11 @@ const ProductDetail = () => {
         open={showFulfillment}
         onClose={() => {
           setShowFulfillment(false);
-          window.dispatchEvent(new Event("open-cart")); // ← open cart after fulfillment
+          // Saved → the modal goes straight on to /checkout, so don't leave the
+          // cart open on top of it. Closed without saving → show the cart.
+          if (!localStorage.getItem("fulfillmentData")) {
+            window.dispatchEvent(new Event("open-cart"));
+          }
         }}
         redirectToCheckout={true}
       />

@@ -16,6 +16,7 @@ import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { DEFAULT_BRANCH } from "../config/defaultBranch";
 import { FREE_DELIVERY_FROM, STANDARD_DELIVERY_FEE } from "../utils/delivery";
+import { trackInitiateCheckout, trackAddPaymentInfo } from "../utils/metaPixel";
 
 import axios from "axios";
 
@@ -173,6 +174,17 @@ const deliveryFee =
 
   const totalAmount = subtotal + deliveryFee;
 
+  /* Meta funnel: "Checkout initiated" = the customer reached this page, however
+     they got here (cart button, or through the delivery/pickup step, which used
+     to skip the event). Not re-sent when they come back from Stripe unpaid. */
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || items.length === 0) return;
+    if (new URLSearchParams(location.search).get("cancelled")) return;
+    checkoutTracked.current = true;
+    trackInitiateCheckout({ items, value: totalAmount });
+  }, [items, totalAmount, location.search]);
+
   const handleInputChange = (field, value) => {
     setCustomer((prev) => ({ ...prev, [field]: value }));
 
@@ -199,6 +211,9 @@ const deliveryFee =
       setIsProcessing(false);
       return;
     }
+
+    // Meta funnel: tapped Pay Now with a valid form, about to go to payment.
+    trackAddPaymentInfo({ items, value: totalAmount });
 
     setIsProcessing(true);
 

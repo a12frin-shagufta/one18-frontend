@@ -10,7 +10,7 @@ const TreatsSection = () => {
       image: "/images/w1.png",
       pdf: "/pdfs/wedding.pdf", // ✅ PDF
       whatsapp:
-        "https://wa.me/9191111712?text=Hi%20I%20want%20to%20enquire%20about%20wedding%20cakes",
+        "https://wa.me/6591111712?text=Hi%20I%20want%20to%20enquire%20about%20wedding%20cakes",
     },
 
     {

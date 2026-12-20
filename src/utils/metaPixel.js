@@ -93,6 +93,15 @@ export const trackInitiateCheckout = ({ items = [], value }) =>
     currency: "SGD",
   });
 
+/** Customer tapped Pay Now, just before being sent to Stripe. */
+export const trackAddPaymentInfo = ({ items = [], value }) =>
+  fire("track", "AddPaymentInfo", {
+    content_ids: items.map((i) => i.itemId),
+    contents: items.map((i) => ({ id: i.itemId, quantity: i.qty })),
+    value: Number(value) || 0,
+    currency: "SGD",
+  });
+
 /**
  * Purchase — deduplicated.
  *

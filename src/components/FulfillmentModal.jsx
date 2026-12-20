@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { LEAD_DAYS } from "../utils/delivery";
 import { X, Store, Truck, ArrowLeft, CheckCircle, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -44,10 +45,10 @@ const deliveryTimeSlots = [
   "13:30", "14:30", "15:30", "16:30", "17:30", "18:30", "19:00",
 ];
 
-// Returns today + 3 days as YYYY-MM-DD (local time)
+// Returns today + LEAD_DAYS as YYYY-MM-DD (local time)
 const getMinDate = () => {
   const d = new Date();
-  d.setDate(d.getDate() + 3);
+  d.setDate(d.getDate() + LEAD_DAYS);
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
@@ -96,7 +97,7 @@ const ROLLING_FALLBACK_DAYS = 60;
 const getTileDates = (maxCount = 400) => {
   const dates = [];
   const base = new Date();
-  base.setDate(base.getDate() + 3);
+  base.setDate(base.getDate() + LEAD_DAYS);
 
   let end = new Date(`${PREORDER_UNTIL}T23:59:59`);
   if (Number.isNaN(end.getTime()) || end < base) {

@@ -1,5 +1,5 @@
 export default function ChatWidget() {
-  const whatsappNumber = "91111712";
+  const whatsappNumber = "6591111712"; // Singapore +65 9111 1712 (wa.me needs the country code)
   const whatsappMessage = encodeURIComponent("Hi! I'd like to know more about your bakery 🎂");
   const whatsappURL = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
 

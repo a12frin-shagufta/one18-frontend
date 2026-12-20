@@ -15,8 +15,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import FulfillmentModal from "./FulfillmentModal";
 import { useBundleCheck } from "../utils/useBundleCheck";
-import { trackInitiateCheckout } from "../utils/metaPixel";
-import { FREE_DELIVERY_FROM, STANDARD_DELIVERY_FEE } from "../utils/delivery";
+import { FREE_DELIVERY_FROM, STANDARD_DELIVERY_FEE, earliestOrderDate, formatShortDate } from "../utils/delivery";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -604,13 +603,33 @@ const removeItem = (item) => {
                   </div>
                 )}
 
-                                              {fulfillment?.type === "delivery" &&
-                  subtotal >= 30 &&
-                  subtotal < FREE_DELIVERY_FROM && (
-                    <p className="text-xs text-green-700 bg-green-50 border border-green-100 rounded-lg px-3 py-2">
-                      Add {formatPrice(FREE_DELIVERY_FROM - subtotal)} more for free delivery
+                {/* Free-delivery nudge: shown to everyone who isn't picking up,
+                    before they reach the delivery step, plus the earliest date
+                    so the 3-day notice isn't a surprise later. */}
+                {fulfillment?.type !== "pickup" && (
+                  subtotal < FREE_DELIVERY_FROM ? (
+                    <div className="text-xs text-green-800 bg-green-50 border border-green-100 rounded-lg px-3 py-2">
+                      <p>
+                        🚚 You're <span className="font-semibold">{formatPrice(FREE_DELIVERY_FROM - subtotal)}</span> away from <span className="font-semibold">free delivery</span>
+                      </p>
+                      <div className="mt-1.5 h-1.5 rounded-full bg-green-100 overflow-hidden">
+                        <div
+                          className="h-full bg-green-600 rounded-full"
+                          style={{ width: `${Math.min(100, Math.max(4, (subtotal / FREE_DELIVERY_FROM) * 100))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-green-800 bg-green-50 border border-green-100 rounded-lg px-3 py-2">
+                      🎉 Your order gets <span className="font-semibold">free delivery</span>
                     </p>
-                  )}
+                  )
+                )}
+                {!fulfillment && (
+                  <p className="text-xs text-gray-500">
+                    📅 Earliest delivery or pickup: {formatShortDate(earliestOrderDate())}
+                  </p>
+                )}
                 <div className="border-t pt-2">
                   <div className="flex justify-between font-bold">
                     <span>Total</span>
@@ -636,7 +655,8 @@ const removeItem = (item) => {
       setShowFulfillment(true);
       return;
     }
-    trackInitiateCheckout({ items, value: total });
+    // InitiateCheckout is sent by the checkout page itself, so customers who
+    // reach it through the delivery/pickup step are counted too.
     onClose();
     navigate("/checkout");
   }}
