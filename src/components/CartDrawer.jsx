@@ -15,7 +15,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import FulfillmentModal from "./FulfillmentModal";
 import { useBundleCheck } from "../utils/useBundleCheck";
-import { FREE_DELIVERY_FROM, STANDARD_DELIVERY_FEE, earliestOrderDate, formatShortDate } from "../utils/delivery";
+import { FREE_DELIVERY_FROM, STANDARD_DELIVERY_FEE, earliestLabelForCart } from "../utils/delivery";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -627,7 +627,7 @@ const removeItem = (item) => {
                 )}
                 {!fulfillment && (
                   <p className="text-xs text-gray-500">
-                    📅 Earliest delivery or pickup: {formatShortDate(earliestOrderDate())}
+                    📅 Earliest delivery or pickup: {earliestLabelForCart(orders)}
                   </p>
                 )}
                 <div className="border-t pt-2">

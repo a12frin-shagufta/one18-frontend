@@ -64,3 +64,14 @@ export const earliestDateForCart = (orders = {}) => {
   }
   return base;
 };
+
+/** Parse YYYY-MM-DD as a local date. `new Date(iso)` would read it as UTC and
+    land on the previous day in Singapore. */
+export const fromISODate = (iso) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+
+/** The earliest date this cart can be fulfilled, as "Sun, 3 Jan". */
+export const earliestLabelForCart = (orders = {}) =>
+  formatShortDate(fromISODate(earliestDateForCart(orders)));

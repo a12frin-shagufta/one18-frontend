@@ -4,6 +4,7 @@ import {
   CAKE_AVAILABLE_FROM,
   cartHasCake,
   earliestDateForCart,
+  earliestLabelForCart,
 } from "../utils/delivery";
 import { X, Store, Truck, ArrowLeft, CheckCircle, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -168,6 +169,7 @@ const FulfillmentModal = ({ open, onClose, redirectToCheckout }) => {
   // A cart holding a cake cannot be fulfilled before CAKE_AVAILABLE_FROM.
   const hasCake = useMemo(() => cartHasCake(orders), [orders]);
   const minISO = useMemo(() => earliestDateForCart(orders), [orders]);
+  const minLabel = useMemo(() => earliestLabelForCart(orders), [orders]);
 
   /* A date picked before a cake went into the cart is now in the past of the
      blackout, and the tile for it is no longer rendered — so it would sit
@@ -338,6 +340,7 @@ const TileDatePicker = ({
   showAccessError,
   setShowAccessError,
   minISO,
+  minLabel,
   hasCake = false,
 }) => {
     const tiles = getTileDates(minISO);
@@ -352,12 +355,12 @@ const TileDatePicker = ({
 )}
         <label className="text-sm font-medium">{label}</label>
         <p className="text-xs text-gray-400">
-          📅 Earliest available: <span className="font-medium">{minISO || getMinDate()}</span>
+          📅 Earliest available: <span className="font-medium">{minLabel || getMinDate()}</span>
         </p>
         {hasCake && (
           <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
-            🎂 Cakes are unavailable until 2 Jan — the earliest date for an order
-            containing a cake is {CAKE_AVAILABLE_FROM}.
+            🎂 Cakes are unavailable until 2 Jan. The earliest date for an order
+            containing a cake is {minLabel}.
           </p>
         )}
         <div className="flex gap-2 overflow-x-auto pb-1">
@@ -546,6 +549,7 @@ setShowAccessError?.(false);
                 onChange={(v) => { setPickupDate(v); setPickupDateError(""); }}
                 error={pickupDateError}
                 minISO={minISO}
+                minLabel={minLabel}
                 hasCake={hasCake}
               />
 
@@ -620,6 +624,7 @@ setShowAccessError?.(false);
   showAccessError={deliveryAccessError}
   setShowAccessError={setDeliveryAccessError}
   minISO={minISO}
+  minLabel={minLabel}
   hasCake={hasCake}
 />
 
