@@ -1,5 +1,10 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { LEAD_DAYS } from "../utils/delivery";
+import {
+  LEAD_DAYS,
+  CAKE_AVAILABLE_FROM,
+  cartHasCake,
+  earliestDateForCart,
+} from "../utils/delivery";
 import { X, Store, Truck, ArrowLeft, CheckCircle, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -94,7 +99,10 @@ const PREORDER_UNTIL = "2027-01-31";
    what was configured. */
 const ROLLING_FALLBACK_DAYS = 60;
 
-const getTileDates = (maxCount = 400) => {
+/* minISO is the earliest selectable day as YYYY-MM-DD. It is normally
+   today + LEAD_DAYS, but a cart holding a cake pushes it to
+   CAKE_AVAILABLE_FROM — see earliestDateForCart in utils/delivery.js. */
+const getTileDates = (minISO, maxCount = 400) => {
   const dates = [];
   const base = new Date();
   base.setDate(base.getDate() + LEAD_DAYS);
@@ -118,6 +126,9 @@ const getTileDates = (maxCount = 400) => {
 
     // ✅ Skip blocked dates
     if (BLOCKED_DATES.includes(value)) continue;
+
+    // ✅ Skip anything before this cart's earliest date (cake blackout)
+    if (minISO && value < minISO) continue;
 
     dates.push({
       value,
@@ -152,6 +163,26 @@ const FulfillmentModal = ({ open, onClose, redirectToCheckout }) => {
   const [deliveryFee, setDeliveryFee] = useState(null);
   const [deliveryArea, setDeliveryArea] = useState("");
   const [deliveryAccessError, setDeliveryAccessError] = useState(false);
+
+  // ── Cake blackout ──────────────────────────────────────────────────────────
+  // A cart holding a cake cannot be fulfilled before CAKE_AVAILABLE_FROM.
+  const hasCake = useMemo(() => cartHasCake(orders), [orders]);
+  const minISO = useMemo(() => earliestDateForCart(orders), [orders]);
+
+  /* A date picked before a cake went into the cart is now in the past of the
+     blackout, and the tile for it is no longer rendered — so it would sit
+     selected but invisible, and the order would carry a date the kitchen
+     can't meet. Drop it and make the customer choose again. */
+  useEffect(() => {
+    if (pickupDate && pickupDate < minISO) {
+      setPickupDate("");
+      setPickupDateError("Cakes are unavailable until 2 Jan — please pick a new date");
+    }
+    if (deliveryDate && deliveryDate < minISO) {
+      setDeliveryDate("");
+      setDeliveryDateError("Cakes are unavailable until 2 Jan — please pick a new date");
+    }
+  }, [minISO, pickupDate, deliveryDate]);
 
   // ── Cart subtotal ──────────────────────────────────────────────────────────
   const cartSubtotal = useMemo(
@@ -305,9 +336,11 @@ const TileDatePicker = ({
   error,
   disabled = false,
   showAccessError,
-  setShowAccessError
+  setShowAccessError,
+  minISO,
+  hasCake = false,
 }) => {
-    const tiles = getTileDates();
+    const tiles = getTileDates(minISO);
     return (
       <div className={`space-y-2 ${
   showAccessError ? "border border-red-400 bg-red-50 p-2 rounded-lg" : ""
@@ -319,8 +352,14 @@ const TileDatePicker = ({
 )}
         <label className="text-sm font-medium">{label}</label>
         <p className="text-xs text-gray-400">
-          📅 Earliest available: <span className="font-medium">{getMinDate()}</span>
+          📅 Earliest available: <span className="font-medium">{minISO || getMinDate()}</span>
         </p>
+        {hasCake && (
+          <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
+            🎂 Cakes are unavailable until 2 Jan — the earliest date for an order
+            containing a cake is {CAKE_AVAILABLE_FROM}.
+          </p>
+        )}
         <div className="flex gap-2 overflow-x-auto pb-1">
           {tiles.map((d) => {
             const isSelected = value === d.value;
@@ -506,6 +545,8 @@ setShowAccessError?.(false);
                 value={pickupDate}
                 onChange={(v) => { setPickupDate(v); setPickupDateError(""); }}
                 error={pickupDateError}
+                minISO={minISO}
+                hasCake={hasCake}
               />
 
               <div className="space-y-1.5">
@@ -578,6 +619,8 @@ setShowAccessError?.(false);
   disabled={postalStatus !== "success"}
   showAccessError={deliveryAccessError}
   setShowAccessError={setDeliveryAccessError}
+  minISO={minISO}
+  hasCake={hasCake}
 />
 
               <div className="space-y-1.5">
