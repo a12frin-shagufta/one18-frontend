@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useEffect } from "react";
 import {
   LEAD_DAYS,
-  CAKE_AVAILABLE_FROM,
-  cartHasCake,
+  cartHasPausedItem,
+  pausedLabel,
   earliestDateForCart,
   earliestLabelForCart,
 } from "../utils/delivery";
@@ -102,7 +102,7 @@ const ROLLING_FALLBACK_DAYS = 60;
 
 /* minISO is the earliest selectable day as YYYY-MM-DD. It is normally
    today + LEAD_DAYS, but a cart holding a cake pushes it to
-   CAKE_AVAILABLE_FROM — see earliestDateForCart in utils/delivery.js. */
+   PAUSED_AVAILABLE_FROM — see earliestDateForCart in utils/delivery.js. */
 const getTileDates = (minISO, maxCount = 400) => {
   const dates = [];
   const base = new Date();
@@ -166,8 +166,10 @@ const FulfillmentModal = ({ open, onClose, redirectToCheckout }) => {
   const [deliveryAccessError, setDeliveryAccessError] = useState(false);
 
   // ── Cake blackout ──────────────────────────────────────────────────────────
-  // A cart holding a cake cannot be fulfilled before CAKE_AVAILABLE_FROM.
-  const hasCake = useMemo(() => cartHasCake(orders), [orders]);
+  // Cakes and scones are paused: a cart holding either cannot be fulfilled
+  // before PAUSED_AVAILABLE_FROM.
+  const hasPaused = useMemo(() => cartHasPausedItem(orders), [orders]);
+  const pausedWord = useMemo(() => pausedLabel(orders), [orders]);
   const minISO = useMemo(() => earliestDateForCart(orders), [orders]);
   const minLabel = useMemo(() => earliestLabelForCart(orders), [orders]);
 
@@ -178,13 +180,13 @@ const FulfillmentModal = ({ open, onClose, redirectToCheckout }) => {
   useEffect(() => {
     if (pickupDate && pickupDate < minISO) {
       setPickupDate("");
-      setPickupDateError("Cakes are unavailable until 2 Jan — please pick a new date");
+      setPickupDateError(`${pausedWord} are unavailable until 2 Jan — please pick a new date`);
     }
     if (deliveryDate && deliveryDate < minISO) {
       setDeliveryDate("");
-      setDeliveryDateError("Cakes are unavailable until 2 Jan — please pick a new date");
+      setDeliveryDateError(`${pausedWord} are unavailable until 2 Jan — please pick a new date`);
     }
-  }, [minISO, pickupDate, deliveryDate]);
+  }, [minISO, pausedWord, pickupDate, deliveryDate]);
 
   // ── Cart subtotal ──────────────────────────────────────────────────────────
   const cartSubtotal = useMemo(
@@ -341,7 +343,8 @@ const TileDatePicker = ({
   setShowAccessError,
   minISO,
   minLabel,
-  hasCake = false,
+  hasPaused = false,
+  pausedWord = "Cakes",
 }) => {
     const tiles = getTileDates(minISO);
     return (
@@ -357,10 +360,10 @@ const TileDatePicker = ({
         <p className="text-xs text-gray-400">
           📅 Earliest available: <span className="font-medium">{minLabel || getMinDate()}</span>
         </p>
-        {hasCake && (
+        {hasPaused && (
           <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
-            🎂 Cakes are unavailable until 2 Jan. The earliest date for an order
-            containing a cake is {minLabel}.
+            🎂 {pausedWord} are unavailable until 2 Jan. The earliest date for
+            this order is {minLabel}.
           </p>
         )}
         <div className="flex gap-2 overflow-x-auto pb-1">
@@ -550,7 +553,8 @@ setShowAccessError?.(false);
                 error={pickupDateError}
                 minISO={minISO}
                 minLabel={minLabel}
-                hasCake={hasCake}
+                hasPaused={hasPaused}
+                pausedWord={pausedWord}
               />
 
               <div className="space-y-1.5">
@@ -625,7 +629,8 @@ setShowAccessError?.(false);
   setShowAccessError={setDeliveryAccessError}
   minISO={minISO}
   minLabel={minLabel}
-  hasCake={hasCake}
+  hasPaused={hasPaused}
+  pausedWord={pausedWord}
 />
 
               <div className="space-y-1.5">

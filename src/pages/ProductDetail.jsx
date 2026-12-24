@@ -9,7 +9,7 @@ import { trackViewContent, trackAddToCart } from "../utils/metaPixel";
 import QuantityAddOnGroup from "../components/QuantityAddOnGroup";
 import { validateSelection } from "../utils/addonRules";
 import FulfillmentModal from "../components/FulfillmentModal";
-import { FREE_DELIVERY_FROM, STANDARD_DELIVERY_FEE, LEAD_DAYS, earliestLabelForCart, isCakeItem } from "../utils/delivery";
+import { FREE_DELIVERY_FROM, STANDARD_DELIVERY_FEE, LEAD_DAYS, earliestLabelForCart, isPausedItem } from "../utils/delivery";
 
 import {
   getBestOfferForItem,
@@ -401,7 +401,7 @@ const ProductDetail = () => {
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-700">
               <span>📅</span>
-              <span>Earliest delivery or pickup: <span className="font-medium">{earliestLabelForCart({ p: { category: product.category } })}</span>{isCakeItem({ category: product.category }) ? " (cakes are paused until 2 Jan)" : ` (${LEAD_DAYS} days' notice)`}</span>
+              <span>Earliest delivery or pickup: <span className="font-medium">{earliestLabelForCart({ p: { name: product.name, category: product.category } })}</span>{isPausedItem({ name: product.name, category: product.category }) ? " (paused until 2 Jan)" : ` (${LEAD_DAYS} days' notice)`}</span>
             </div>
             {product.preorder?.enabled && (
               <div className="flex items-center gap-2 text-sm text-gray-700">
