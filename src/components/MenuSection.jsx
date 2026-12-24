@@ -34,6 +34,7 @@ const MenuSection = () => {
         "dessert pastries",
         "slice cakes",
         "whole cakes",
+        "birthday cakes",
       ];
 
       const sorted = menu.sort((a, b) => {

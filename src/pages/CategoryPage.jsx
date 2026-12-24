@@ -36,12 +36,16 @@ const CategoryPage = () => {
 }, []);
 
 const CATEGORY_ORDER = [
+  // "bundles" is kept alongside "party bundles" so the order survives the
+  // rename either way round — only one of the two ever exists at a time.
+  "party bundles",
   "bundles",
   "croissants",
   "breads",
   "dessert pastries",
   "slice cakes",
   "whole cakes",
+  "birthday cakes",
   "festive",
   "festive cookies",
 ];
